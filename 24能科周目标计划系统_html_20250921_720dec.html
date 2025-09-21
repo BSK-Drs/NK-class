@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>54名学生黎明之光学习计划管理系统</title>
+    <script src="https://cdn.sheetjs.com/xlsx-0.19.3/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --info-color: #2980b9;
+            --light-bg: #f8f9fa;
+            --dark-text: #2c3e50;
+            --light-text: #ecf0f1;
+            --card-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #2c3e50);
+            color: var(--dark-text);
+            line-height: 1.6;
+            padding: 15px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            font-weight: 300;
+            margin-bottom: 15px;
+        }
+        
+        .role-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            background: var(--light-bg);
+            border-bottom: 1px solid #ddd;
+            gap: 15px;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .search-box input {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 50px;
+            width: 100%;
+        }
+        
+        .week-selector, .view-selector {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .week-selector select, .view-selector select {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: white;
+            width: 100%;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            text-align: center;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn i {
+            margin-right: 5px;
+        }
+        
+        .btn:hover {
+            background: var(--primary-color);
+            transform: translateY(-2px);
+        }
+        
+        .btn-download {
+            background: var(--success-color);
+        }
+        
+        .btn-teacher {
+            background: #9b59b6;
+        }
+        
+        .btn-parent {
+            background: #e67e22;
+        }
+        
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .main-content {
+            padding: 15px;
+            overflow-x: auto;
+        }
+        
+        .students-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.85em;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            min-width: 1000px;
+        }
+        
+        .students-table thead tr {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            text-align: left;
+        }
+        
+        .students-table th,
+        .students-table td {
+            padding: 10px;
+            border: 1px solid #dddddd;
+        }
+        
+        .students-table tbody tr {
+            border-bottom: 1px solid #dddddd;
+        }
+        
+        .students-table tbody tr:nth-of-type(even) {
+            background-color: var(--light-bg);
+        }
+        
+        .students-table tbody tr:hover {
+            background-color: #e8f4fc;
+        }
+        
+        .students-table td.editable {
+            background-color: #fff8e1;
+            cursor: pointer;
+        }
+        
+        .students-table td.editable:hover {
+            background-color: #ffecb3;
+        }
+        
+        .students-table td.editable:focus {
+            outline: 2px solid var(--secondary-color);
+            background-color: #e3f2fd;
+        }
+        
+        .completion-input {
+            width: 60px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+        }
+        
+        .status-select, .evaluation-select {
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+            width: 100%;
+            font-size: 0.85em;
+        }
+        
+        .status-completed {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+        
+        .status-in-progress {
+            color: var(--warning-color);
+            font-weight: bold;
+        }
+        
+        .status-not-started {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+        
+        .evaluation-excellent {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+        
+        .evaluation-good {
+            color: #3498db;
+            font-weight: bold;
+        }
+        
+        .evaluation-average {
+            color: var(--warning-color);
+            font-weight: bold;
+        }
+        
+        .evaluation-poor {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: var(--primary-color);
+            color: white;
+            font-size: 0.8rem;
+        }
+        
+        .week-info {
+            background: #e8f4fc;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .edit-notice {
+            background: #fff8e1;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            border-left: 4px solid #ffc107;
+            font-size: 0.9rem;
+        }
+        
+        .role-indicator {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-left: 10px;
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .chart-container {
+            margin: 20px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .ranking-list {
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .ranking-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .ranking-item:last-child {
+            border-bottom: none;
+        }
+        
+        .ranking-number {
+            font-weight: bold;
+            width: 30px;
+            color: var(--primary-color);
+        }
+        
+        .ranking-name {
+            flex: 1;
+        }
+        
+        .ranking-score {
+            font-weight: bold;
+            width: 60px;
+            text-align: right;
+        }
+        
+        .top-3 {
+            background-color: #f0f9ff;
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                padding: 10px;
+            }
+            
+            .control-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-box, .week-selector, .view-selector {
+                width: 100%;
+            }
+            
+            .button-group {
+                width: 100%;
+            }
+            
+            .btn {
+                flex: 1;
+                min-width: 120px;
+            }
+            
+            .students-table {
+                font-size: 0.8em;
+            }
+            
+            .students-table th,
+            .students-table td {
+                padding: 8px 5px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                border-radius: 8px;
+            }
+            
+            header {
+                padding: 15px;
+            }
+            
+            .students-table {
+                font-size: 0.75em;
+            }
+            
+            .students-table th,
+            .students-table td {
+                padding: 6px 3px;
+            }
+            
+            .btn {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>黎明之光学习计划管理系统</h1>
+            <p class="subtitle">新能源科学与工程 · 大二学年 · 学习计划追踪</p>
+            <div class="role-controls">
+                <span id="current-role">当前角色: 学生</span>
+                <button class="btn btn-teacher" id="switch-teacher"><i class="fas fa-chalkboard-teacher"></i> 教师</button>
+                <button class="btn btn-parent" id="switch-parent"><i class="fas fa-user-friends"></i> 家长</button>
+                <button class="btn" id="switch-student"><i class="fas fa-user-graduate"></i> 学生</button>
+            </div>
+        </header>
+        
+        <div class="controls">
+            <div class="control-group">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="搜索学生姓名或学号...">
+                </div>
+                
+                <div class="week-selector">
+                    <label>周次：</label>
+                    <select id="week-select">
+                        <!-- 周次选项将通过JavaScript动态生成 -->
+                    </select>
+                </div>
+                
+                <div class="view-selector">
+                    <label>视图：</label>
+                    <select id="view-select">
+                        <option value="all">全部信息</option>
+                        <option value="student">学生信息</option>
+                        <option value="evaluation">评价信息</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <div class="button-group">
+                    <button class="btn" id="save-all"><i class="fas fa-save"></i> 保存</button>
+                    <button class="btn btn-download" id="export-excel"><i class="fas fa-file-excel"></i> 导出</button>
+                    <button class="btn" id="show-ranking"><i class="fas fa-chart-bar"></i> 排名</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="week-info" id="week-info">
+                <!-- 周次信息将通过JavaScript动态生成 -->
+            </div>
+            
+            <div class="edit-notice">
+                <i class="fas fa-info-circle"></i> 
+                <span id="edit-notice-text">提示：点击表格中的单元格可以直接编辑内容</span>
+            </div>
+            
+            <div id="ranking-container" style="display: none;">
+                <div class="chart-container">
+                    <canvas id="ranking-chart"></canvas>
+                </div>
+                
+                <div class="ranking-list">
+                    <h3>学生自评完成率排名</h3>
+                    <div id="ranking-items">
+                        <!-- 排名将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <table class="students-table">
+                <thead>
+                    <tr>
+                        <th>学号</th>
+                        <th>姓名</th>
+                        <th>本周完成</th>
+                        <th>下周计划</th>
+                        <th>技能进展</th>
+                        <th>英语进度</th>
+                        <th>自评完成率</th>
+                        <th>家长评价</th>
+                        <th>教师评价</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody id="students-data">
+                    <!-- 学生数据将通过JavaScript动态生成 -->
+                </tbody>
+            </table>
+        </div>
+        
+        <footer>
+            <p>© 2023 黎明之光学习计划管理系统 | 新能源科学与工程专业 | 大二学年</p>
+            <p>不忘初心，砥砺前行。将来的你，一定会感谢现在奋斗的自己！</p>
+        </footer>
+    </div>
+
+    <script>
+        // 学生名单
+        const studentNames = [
+            "白国梁", "崔豪杰", "单新统", "澹台怡彤", "范佳琪", "冯钰博", "郭锦康", "郭轲宏", 
+            "郝晋安", "何海雪", "贾浩宇", "焦泽通", "解成虎", "荆旭鹏", "李柄霖", "李海涛", 
+            "李佳晨", "李健", "李建伟", "李沫涵", "李沛哲", "李森源", "李啸武", "栗振钦", 
+            "梁佳康", "刘思沛", "吕嘉宸", "牛颢冉", "乔如玉", "秦世杰", "任泉如", "申濮晨", 
+            "王超宇", "王铭枭", "王涛", "王馨悦", "王悦儒", "吴志鑫", "肖曜晨", "谢馨乐", 
+            "徐荣君", "薛琛", "杨雲雯", "杨泽轩", "张东伟", "张嘉迅", "张茹丹", "赵瑞", 
+            "赵振豪", "郑淏", "赵涛钰", "魏锴", "李卓岩", "康嘉轩"
+        ];
+
+        // 评价选项
+        const evaluationOptions = [
+            {value: "poor", text: "一般", class: "evaluation-poor"},
+            {value: "average", text: "合格", class: "evaluation-average"},
+            {value: "good", text: "良好", class: "evaluation-good"},
+            {value: "excellent", text: "优秀", class: "evaluation-excellent"}
+        ];
+
+        // 生成周次数据（从2025-09-22到2026-01-26，共18周）
+        const generateWeeks = () => {
+            const weeks = [];
+            const startDate = new Date(2025, 8, 22);
+            for (let i = 0; i < 18; i++) {
+                const weekStart = new Date(startDate);
+                weekStart.setDate(startDate.getDate() + i * 7);
+                const weekEnd = new Date(weekStart);
+                weekEnd.setDate(weekStart.getDate() + 6);
+                
+                weeks.push({
+                    id: i + 1,
+                    name: `第${i + 1}周`,
+                    start: weekStart.toISOString().split('T')[0],
+                    end: weekEnd.toISOString().split('T')[0]
+                });
+            }
+            return weeks;
+        };
+
+        const weeks = generateWeeks();
+        let currentWeek = weeks[0];
+        let studentsData = [];
+        let filteredData = [];
+        let currentRole = 'student';
+        let currentView = 'all';
+        let rankingChart = null;
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeStudentData();
+            initializeWeekSelector();
+            setupEventListeners();
+            renderTable();
+            
+            // 尝试从服务器获取数据（模拟）
+            loadFromServer();
+        });
+
+        // 初始化学生数据
+        function initializeStudentData() {
+            const savedData = localStorage.getItem('studentsData');
+            
+            if (savedData) {
+                studentsData = JSON.parse(savedData);
+            } else {
+                studentsData = studentNames.map((name, index) => {
+                    const studentId = `nk2024${(index + 1).toString().padStart(2, '0')}`;
+                    
+                    const weeklyData = {};
+                    weeks.forEach(week => {
+                        weeklyData[week.id] = {
+                            weekSummary: "点击编辑本周完成情况",
+                            nextWeekPlan: "点击编辑下周计划",
+                            skillProgress: "点击编辑专业技能进展",
+                            englishProgress: "点击编辑英语四级进度",
+                            completionRate: Math.floor(Math.random() * 101),
+                            parentEvaluation: "average",
+                            teacherEvaluation: "average",
+                            status: "not-started"
+                        };
+                    });
+                    
+                    return {
+                        id: studentId,
+                        name: name,
+                        weeklyData: weeklyData
+                    };
+                });
+            }
+            
+            filteredData = [...studentsData];
+        }
+
+        // 初始化周次选择器
+        function initializeWeekSelector() {
+            const weekSelect = document.getElementById('week-select');
+            weekSelect.innerHTML = '';
+            
+            weeks.forEach(week => {
+                const option = document.createElement('option');
+                option.value = week.id;
+                option.textContent = `${week.name} (${formatDate(week.start)} 至 ${formatDate(week.end)})`;
+                weekSelect.appendChild(option);
+            });
+            
+            weekSelect.value = currentWeek.id;
+            updateWeekInfo();
+        }
+
+        // 更新周次信息显示
+        function updateWeekInfo() {
+            const weekInfo = document.getElementById('week-info');
+            weekInfo.textContent = `当前周次：${currentWeek.name} (${formatDate(currentWeek.start)} 至 ${formatDate(currentWeek.end)})`;
+        }
+
+        // 格式化日期
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')}`;
+        }
+
+        // 渲染表格
+        function renderTable() {
+            const tableBody = document.getElementById('students-data');
+            tableBody.innerHTML = '';
+            
+            filteredData.forEach((student) => {
+                const weeklyData = student.weeklyData[currentWeek.id];
+                const statusText = {
+                    'not-started': '未开始',
+                    'in-progress': '进行中',
+                    'completed': '已完成'
+                };
+                
+                const evaluationText = {
+                    'poor': '一般',
+                    'average': '合格',
+                    'good': '良好',
+                    'excellent': '优秀'
+                };
+                
+                const row = document.createElement('tr');
+                
+                let rowContent = `
+                    <td>${student.id}</td>
+                    <td>${student.name}</td>
+                `;
+                
+                if (currentView === 'all' || currentView === 'student') {
+                    rowContent += `
+                        <td class="editable" contenteditable="true" data-field="weekSummary" data-student-id="${student.id}">${weeklyData.weekSummary}</td>
+                        <td class="editable" contenteditable="true" data-field="nextWeekPlan" data-student-id="${student.id}">${weeklyData.nextWeekPlan}</td>
+                        <td class="editable" contenteditable="true" data-field="skillProgress" data-student-id="${student.id}">${weeklyData.skillProgress}</td>
+                        <td class="editable" contenteditable="true" data-field="englishProgress" data-student-id="${student.id}">${weeklyData.englishProgress}</td>
+                    `;
+                }
+                
+                if (currentView === 'all' || currentView === 'student') {
+                    rowContent += `
+                        <td>
+                            <input type="number" class="completion-input" min="0" max="100" 
+                                value="${weeklyData.completionRate}" 
+                                data-field="completionRate" data-student-id="${student.id}"> %
+                        </td>
+                    `;
+                }
+                
+                if (currentView === 'all' || currentView === 'evaluation') {
+                    let parentOptions = '';
+                    evaluationOptions.forEach(option => {
+                        parentOptions += `<option value="${option.value}" ${weeklyData.parentEvaluation === option.value ? 'selected' : ''}>${option.text}</option>`;
+                    });
+                    
+                    rowContent += `
+                        <td>
+                            <select class="evaluation-select parent-evaluation" data-field="parentEvaluation" data-student-id="${student.id}">
+                                ${parentOptions}
+                            </select>
+                        </td>
+                    `;
+                }
+                
+                if (currentView === 'all' || currentView === 'evaluation') {
+                    let teacherOptions = '';
+                    evaluationOptions.forEach(option => {
+                        teacherOptions += `<option value="${option.value}" ${weeklyData.teacherEvaluation === option.value ? 'selected' : ''}>${option.text}</option>`;
+                    });
+                    
+                    rowContent += `
+                        <td>
+                            <select class="evaluation-select teacher-evaluation" data-field="teacherEvaluation" data-student-id="${student.id}">
+                                ${teacherOptions}
+                            </select>
+                        </td>
+                    `;
+                }
+                
+                rowContent += `
+                    <td>
+                        <select class="status-select" data-field="status" data-student-id="${student.id}">
+                            <option value="not-started" ${weeklyData.status === 'not-started' ? 'selected' : ''}>未开始</option>
+                            <option value="in-progress" ${weeklyData.status === 'in-progress' ? 'selected' : ''}>进行中</option>
+                            <option value="completed" ${weeklyData.status === 'completed' ? 'selected' : ''}>已完成</option>
+                        </select>
+                    </td>
+                `;
+                
+                row.innerHTML = rowContent;
+                tableBody.appendChild(row);
+                
+                applyRolePermissions();
+            });
+        }
+
+        // 根据角色应用权限设置
+        function applyRolePermissions() {
+            const editables = document.querySelectorAll('.editable');
+            const completionInputs = document.querySelectorAll('.completion-input');
+            const statusSelects = document.querySelectorAll('.status-select');
+            const parentEvaluations = document.querySelectorAll('.parent-evaluation');
+            const teacherEvaluations = document.querySelectorAll('.teacher-evaluation');
+            
+            editables.forEach(el => {
+                el.contentEditable = "true";
+                el.style.backgroundColor = "#fff8e1";
+            });
+            
+            completionInputs.forEach(el => {
+                el.disabled = false;
+            });
+            
+            statusSelects.forEach(el => {
+                el.disabled = false;
+            });
+            
+            parentEvaluations.forEach(el => {
+                el.disabled = false;
+            });
+            
+            teacherEvaluations.forEach(el => {
+                el.disabled = false;
+            });
+            
+            if (currentRole === 'student') {
+                parentEvaluations.forEach(el => {
+                    el.disabled = true;
+                    el.style.backgroundColor = "#f5f5f5";
+                });
+                
+                teacherEvaluations.forEach(el => {
+                    el.disabled = true;
+                    el.style.backgroundColor = "#f5f5f5";
+                });
+            }
+            else if (currentRole === 'parent') {
+                editables.forEach(el => {
+                    el.contentEditable = "false";
+                    el.style.backgroundColor = "#f5f5f5";
+                });
+                
+                completionInputs.forEach(el => {
+                    el.disabled = true;
+                });
+                
+                statusSelects.forEach(el => {
+                    el.disabled = true;
+                });
+                
+                teacherEvaluations.forEach(el => {
+                    el.disabled = true;
+                    el.style.backgroundColor = "#f5f5f5";
+                });
+            }
+        }
+
+        // 显示排名
+        function showRanking() {
+            const rankingContainer = document.getElementById('ranking-container');
+            const isVisible = rankingContainer.style.display !== 'none';
+            
+            if (isVisible) {
+                rankingContainer.style.display = 'none';
+                return;
+            }
+            
+            rankingContainer.style.display = 'block';
+            
+            // 准备排名数据
+            const rankingData = [...studentsData]
+                .map(student => {
+                    const weeklyData = student.weeklyData[currentWeek.id];
+                    return {
+                        id: student.id,
+                        name: student.name,
+                        score: weeklyData.completionRate
+                    };
+                })
+                .sort((a, b) => b.score - a.score);
+            
+            // 更新排名列表
+            const rankingItems = document.getElementById('ranking-items');
+            rankingItems.innerHTML = '';
+            
+            rankingData.forEach((student, index) => {
+                const item = document.createElement('div');
+                item.className = `ranking-item ${index < 3 ? 'top-3' : ''}`;
+                
+                item.innerHTML = `
+                    <div class="ranking-number">${index + 1}</div>
+                    <div class="ranking-name">${student.name}</div>
+                    <div class="ranking-score">${student.score}%</div>
+                `;
+                
+                rankingItems.appendChild(item);
+            });
+            
+            // 绘制图表
+            drawRankingChart(rankingData.slice(0, 10));
+        }
+        
+        // 绘制排名图表
+        function drawRankingChart(rankingData) {
+            const ctx = document.getElementById('ranking-chart').getContext('2d');
+            
+            if (rankingChart) {
+                rankingChart.destroy();
+            }
+            
+            rankingChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: rankingData.map(item => item.name),
+                    datasets: [{
+                        label: '自评完成率',
+                        data: rankingData.map(item => item.score),
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(255, 206, 86, 0.7)',
+                            'rgba(75, 192, 192, 0.7)',
+                            'rgba(153, 102, 255, 0.7)',
+                            'rgba(255, 159, 64, 0.7)',
+                            'rgba(199, 199, 199, 0.7)',
+                            'rgba(83, 102, 255, 0.7)',
+                            'rgba(40, 159, 64, 0.7)',
+                            'rgba(210, 99, 132, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)',
+                            'rgba(255, 159, 64, 1)',
+                            'rgba(199, 199, 199, 1)',
+                            'rgba(83, 102, 255, 1)',
+                            'rgba(40, 159, 64, 1)',
+                            'rgba(210, 99, 132, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: '完成率 (%)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: '学生自评完成率排名 (前十名)'
+                        }
+                    }
+                }
+            });
+        }
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 角色切换
+            document.getElementById('switch-student').addEventListener('click', function() {
+                currentRole = 'student';
+                updateRoleIndicator();
+                applyRolePermissions();
+            });
+            
+            document.getElementById('switch-parent').addEventListener('click', function() {
+                currentRole = 'parent';
+                updateRoleIndicator();
+                applyRolePermissions();
+            });
+            
+            document.getElementById('switch-teacher').addEventListener('click', function() {
+                currentRole = 'teacher';
+                updateRoleIndicator();
+                applyRolePermissions();
+            });
+            
+            // 搜索功能
+            document.getElementById('search-input').addEventListener('input', function(e) {
+                const searchText = e.target.value.toLowerCase();
+                if (searchText) {
+                    filteredData = studentsData.filter(student => 
+                        student.name.toLowerCase().includes(searchText) || 
+                        student.id.toLowerCase().includes(searchText)
+                    );
+                } else {
+                    filteredData = [...studentsData];
+                }
+                renderTable();
+            });
+            
+            // 周次选择
+            document.getElementById('week-select').addEventListener('change', function(e) {
+                const weekId = parseInt(e.target.value);
+                currentWeek = weeks.find(week => week.id === weekId);
+                updateWeekInfo();
+                renderTable();
+                
+                // 隐藏排名视图
+                document.getElementById('ranking-container').style.display = 'none';
+            });
+            
+            // 视图选择
+            document.getElementById('view-select').addEventListener('change', function(e) {
+                currentView = e.target.value;
+                renderTable();
+            });
+            
+            // 保存所有更改
+            document.getElementById('save-all').addEventListener('click', function() {
+                saveAllChanges();
+                alert('所有更改已保存！');
+            });
+            
+            // 导出Excel
+            document.getElementById('export-excel').addEventListener('click', exportToExcel);
+            
+            // 显示排名
+            document.getElementById('show-ranking').addEventListener('click', showRanking);
+            
+            // 监听内容可编辑单元格的输入事件
+            document.addEventListener('input', function(e) {
+                if (e.target.classList.contains('editable')) {
+                    const studentId = e.target.dataset.studentId;
+                    const field = e.target.dataset.field;
+                    const value = e.target.textContent;
+                    
+                    updateStudentData(studentId, field, value);
+                }
+                
+                if (e.target.classList.contains('completion-input')) {
+                    const studentId = e.target.dataset.studentId;
+                    const field = e.target.dataset.field;
+                    let value = parseInt(e.target.value);
+                    
+                    if (value < 0) value = 0;
+                    if (value > 100) value = 100;
+                    e.target.value = value;
+                    
+                    updateStudentData(studentId, field, value);
+                }
+            });
+            
+            // 监听状态选择变化
+            document.addEventListener('change', function(e) {
+                if (e.target.classList.contains('status-select') || 
+                    e.target.classList.contains('evaluation-select')) {
+                    const studentId = e.target.dataset.studentId;
+                    const field = e.target.dataset.field;
+                    const value = e.target.value;
+                    
+                    updateStudentData(studentId, field, value);
+                }
+            });
+            
+            // 定期同步数据
+            setInterval(syncWithServer, 30000); // 每30秒同步一次
+        }
+
+        // 更新角色指示器
+        function updateRoleIndicator() {
+            const roleElement = document.getElementById('current-role');
+            const noticeElement = document.getElementById('edit-notice-text');
+            
+            if (currentRole === 'student') {
+                roleElement.innerHTML = '当前角色: <span class="role-indicator">学生</span>';
+                noticeElement.textContent = '提示：您可以编辑自己的学习计划和自评完成率';
+            }
+            else if (currentRole === 'parent') {
+                roleElement.innerHTML = '当前角色: <span class="role-indicator role-parent">家长</span>';
+                noticeElement.textContent = '提示：您可以对学生的学习情况进行评价';
+            }
+            else if (currentRole === 'teacher') {
+                roleElement.innerHTML = '当前角色: <span class="role-indicator role-teacher">教师</span>';
+                noticeElement.textContent = '提示：您可以查看和编辑所有学生的学习情况和评价';
+            }
+            
+            applyRolePermissions();
+        }
+
+        // 更新学生数据
+        function updateStudentData(studentId, field, value) {
+            const student = studentsData.find(s => s.id === studentId);
+            if (student) {
+                student.weeklyData[currentWeek.id][field] = value;
+                
+                // 保存到本地存储
+                localStorage.setItem('studentsData', JSON.stringify(studentsData));
+                
+                // 同步到服务器
+                syncWithServer();
+            }
+        }
+
+        // 保存所有更改
+        function saveAllChanges() {
+            localStorage.setItem('studentsData', JSON.stringify(studentsData));
+            syncWithServer();
+        }
+
+        // 导出到Excel
+        function exportToExcel() {
+            const data = [];
+            const statusText = {
+                'not-started': '未开始',
+                'in-progress': '进行中',
+                'completed': '已完成'
+            };
+            
+            const evaluationText = {
+                'poor': '一般',
+                'average': '合格',
+                'good': '良好',
+                'excellent': '优秀'
+            };
+            
+            // 添加标题行
+            data.push(['学号', '姓名', '周次', '本周完成情况', '下周计划', '专业技能进展', 
+                      '英语四级进度', '自评完成率', '家长评价', '教师评价', '状态']);
+            
+            // 添加学生数据
+            studentsData.forEach(student => {
+                const weeklyData = student.weeklyData[currentWeek.id];
+                data.push([
+                    student.id,
+                    student.name,
+                    `${currentWeek.name} (${formatDate(currentWeek.start)} 至 ${formatDate(currentWeek.end)})`,
+                    weeklyData.weekSummary,
+                    weeklyData.nextWeekPlan,
+                    weeklyData.skillProgress,
+                    weeklyData.englishProgress,
+                    `${weeklyData.completionRate}%`,
+                    evaluationText[weeklyData.parentEvaluation],
+                    evaluationText[weeklyData.teacherEvaluation],
+                    statusText[weeklyData.status]
+                ]);
+            });
+            
+            // 创建工作簿
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, '学生学习计划');
+            
+            // 设置列宽
+            const colWidths = [
+                {wch: 10}, {wch: 10}, {wch: 25}, {wch: 40}, {wch: 40}, 
+                {wch: 30}, {wch: 20}, {wch: 12}, {wch: 10}, {wch: 10}, {wch: 10}
+            ];
+            ws['!cols'] = colWidths;
+            
+            // 导出文件
+            XLSX.writeFile(wb, `54名学生黎明之光学习计划_${currentWeek.name}.xlsx`);
+        }
+
+        // 从服务器加载数据（模拟）
+        function loadFromServer() {
+            // 在实际应用中，这里应该从服务器获取数据
+            console.log("从服务器加载数据...");
+            
+            // 模拟网络延迟
+            setTimeout(() => {
+                const serverData = localStorage.getItem('serverData');
+                if (serverData) {
+                    const parsedData = JSON.parse(serverData);
+                    if (parsedData.timestamp > localStorage.getItem('lastUpdate')) {
+                        studentsData = parsedData.data;
+                        localStorage.setItem('studentsData', JSON.stringify(studentsData));
+                        filteredData = [...studentsData];
+                        renderTable();
+                        console.log("数据已从服务器更新");
+                    }
+                }
+            }, 1000);
+        }
+
+        // 同步数据到服务器（模拟）
+        function syncWithServer() {
+            // 在实际应用中，这里应该将数据发送到服务器
+            console.log("同步数据到服务器...");
+            
+            const timestamp = new Date().getTime();
+            const serverData = {
+                timestamp: timestamp,
+                data: studentsData
+            };
+            
+            localStorage.setItem('serverData', JSON.stringify(serverData));
+            localStorage.setItem('lastUpdate', timestamp);
+        }
+
+        // 初始化角色指示器
+        updateRoleIndicator();
+    </script>
+</body>
+</html>
